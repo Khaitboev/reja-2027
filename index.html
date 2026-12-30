@@ -1,0 +1,32 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Reja 2027</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reja 2027"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#f5f7f4;color:#162e29;font:17px/1.45 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:370px}img{width:72px;height:72px;border-radius:17px;display:block}h1{font-size:27px;letter-spacing:-.6px;margin:20px 0 6px}p{margin:0 0 18px;color:#53645e}
+ol{margin:0;padding-left:24px}li{padding:7px 0}label{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+input{width:100%;font:600 20px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;padding:14px;border:1px solid #b9c8c1;border-radius:12px;background:#fff;color:inherit}
+button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:#126452;color:#fff;font:600 17px system-ui}button:disabled{opacity:.6}#err{color:#ae3f33;min-height:25px;margin:10px 0 0}[hidden]{display:none}:focus-visible{outline:3px solid #deaa52;outline-offset:2px}
+</style></head><body><main id="box" hidden><img src="icon-180.png" alt=""><h1 id="h"></h1><p id="t"></p>
+<ol id="steps" hidden><li>Safari'da <b>Ulashish</b> tugmasini bosing (yuqoriga qaragan strelkali kvadrat).</li><li><b>Bosh ekranga qo‘shish</b> (Add to Home Screen) bandini tanlang.</li><li><b>Qo‘shish</b> (Add) tugmasini bosing.</li><li>Bosh ekrandagi <b>Reja 2027</b> belgisini oching.</li></ol>
+<form id="f" hidden><label for="c">Aktivlash kodi</label><input id="c" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p id="err" role="alert"></p><button>Ilovani ochish</button></form></main>
+<script>(()=>{
+const SALT='skgjdDIuXnT+uUWn3SZa9g==',ITER=600000,$=i=>document.getElementById(i),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const db=()=>new Promise((ok,no)=>{let r=indexedDB.open('reja2027-device',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=async(mode,fn)=>{let d=await db();return new Promise((ok,no)=>{let t=d.transaction('k',mode),q=fn(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>no(t.error)})};
+async function decrypt(key){let r=await fetch('app.enc');if(!r.ok)throw Error('net');let b=new Uint8Array(await r.arrayBuffer());
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)))}
+function run(html){document.open();document.write(html);document.close()}
+function show(h,t,el){$('box').hidden=false;$('h').textContent=h;$('t').textContent=t;if(el)$(el).hidden=false}
+(async()=>{
+ if(!/iPhone/.test(navigator.userAgent))return show('Reja 2027','Bu ilova faqat egasining iPhone telefonida ishlaydi.');
+ if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return show('Ilovani o‘rnating','Reja 2027 bosh ekrandan ochiladi.','steps');
+ let key;try{key=await store('readonly',s=>s.get('key'))}catch{}
+ if(key){try{return run(await decrypt(key))}catch(e){if(e.name!=='OperationError')return show('Ilova ochilmadi','Internetni yoqing va ilovani qayta oching. Qaydlaringiz telefonda saqlangan.')}}
+ show('Ilovani aktivlang','Kod shu telefonda faqat bir marta so‘raladi.','f')})();
+$('f').onsubmit=async ev=>{ev.preventDefault();let b=ev.target.querySelector('button'),code=$('c').value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('err').textContent='';b.disabled=true;b.textContent='Tekshirilmoqda…';
+ try{let raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ let key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(SALT),iterations:ITER},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ let html=await decrypt(key);await store('readwrite',s=>s.put(key,'key'));run(html)}
+ catch(e){$('err').textContent=e.name==='OperationError'?'Kod noto‘g‘ri. Tekshirib, qayta kiriting.':'Internetga ulanib, qayta urinib ko‘ring.';b.disabled=false;b.textContent='Ilovani ochish'}};
+})();</script></body></html>
